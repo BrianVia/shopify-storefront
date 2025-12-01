@@ -1,0 +1,107 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import CartDrawer from '../components/CartDrawer';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { 
+  title = 'Moda - Modern Furniture', 
+  description = 'Discover timeless furniture pieces crafted with exceptional attention to detail.' 
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <Header />
+    
+    <main class="flex-1">
+      <slot />
+    </main>
+    
+    <footer class="border-t border-sand-200 bg-white">
+      <div class="max-w-7xl mx-auto px-6 py-12">
+        <div class="grid md:grid-cols-4 gap-8">
+          <div>
+            <h3 class="font-display text-xl font-semibold mb-4">Moda</h3>
+            <p class="text-sand-600 text-sm leading-relaxed">
+              Crafting timeless furniture pieces that elevate your living spaces with exceptional comfort and design.
+            </p>
+          </div>
+          
+          <div>
+            <h4 class="font-medium mb-4">Shop</h4>
+            <ul class="space-y-2 text-sm text-sand-600">
+              <li><a href="/collections/living-room" class="hover:text-sand-900 transition-colors">Living Room</a></li>
+              <li><a href="/collections/bedroom" class="hover:text-sand-900 transition-colors">Bedroom</a></li>
+              <li><a href="/collections/dining" class="hover:text-sand-900 transition-colors">Dining</a></li>
+              <li><a href="/collections/office" class="hover:text-sand-900 transition-colors">Office</a></li>
+            </ul>
+          </div>
+          
+          <div>
+            <h4 class="font-medium mb-4">Support</h4>
+            <ul class="space-y-2 text-sm text-sand-600">
+              <li><a href="/shipping" class="hover:text-sand-900 transition-colors">Shipping Info</a></li>
+              <li><a href="/returns" class="hover:text-sand-900 transition-colors">Returns</a></li>
+              <li><a href="/warranty" class="hover:text-sand-900 transition-colors">Warranty</a></li>
+              <li><a href="/contact" class="hover:text-sand-900 transition-colors">Contact Us</a></li>
+            </ul>
+          </div>
+          
+          <div>
+            <h4 class="font-medium mb-4">Newsletter</h4>
+            <p class="text-sm text-sand-600 mb-3">Get updates on new arrivals and exclusive offers.</p>
+            <form class="flex gap-2">
+              <input 
+                type="email" 
+                placeholder="Your email" 
+                class="input flex-1 text-sm py-2"
+              />
+              <button type="submit" class="btn-primary py-2 px-4 text-sm">
+                Subscribe
+              </button>
+            </form>
+          </div>
+        </div>
+        
+        <div class="border-t border-sand-200 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+          <p class="text-sm text-sand-500">
+            © {new Date().getFullYear()} Moda. All rights reserved.
+          </p>
+          <div class="flex gap-6 text-sm text-sand-500">
+            <a href="/privacy" class="hover:text-sand-900 transition-colors">Privacy Policy</a>
+            <a href="/terms" class="hover:text-sand-900 transition-colors">Terms of Service</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    
+    <!-- Cart Drawer (React Island) -->
+    <CartDrawer client:load />
+    
+    <!-- Initialize cart on page load -->
+    <script>
+      import { initializeCart } from '../lib/cart';
+      initializeCart();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,97 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { getCollections, getCollectionByHandle, simplifyProduct } from '../../lib/shopify';
+
+export async function getStaticPaths() {
+  try {
+    const collections = await getCollections(50);
+    return collections.map((collection) => ({
+      params: { handle: collection.handle },
+    }));
+  } catch (error) {
+    console.error('Error generating collection paths:', error);
+    return [];
+  }
+}
+
+const { handle } = Astro.params;
+
+let collection = null;
+let products = [];
+let error = null;
+
+try {
+  const rawCollection = await getCollectionByHandle(handle, 50);
+  if (rawCollection) {
+    collection = rawCollection;
+    products = rawCollection.products?.edges.map((edge) => simplifyProduct(edge.node)) || [];
+  }
+} catch (e) {
+  error = e instanceof Error ? e.message : 'Failed to load collection';
+  console.error('Error fetching collection:', e);
+}
+
+if (!collection) {
+  return Astro.redirect('/404');
+}
+---
+
+<Layout 
+  title={`${collection.title} - Moda`}
+  description={collection.description || `Browse our ${collection.title} collection.`}
+>
+  <!-- Hero -->
+  <section class="relative bg-sand-100 overflow-hidden">
+    {collection.image && (
+      <div class="absolute inset-0">
+        <img 
+          src={collection.image.url}
+          alt=""
+          class="w-full h-full object-cover opacity-30"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-sand-100 via-sand-100/90 to-transparent" />
+      </div>
+    )}
+    <div class="relative max-w-7xl mx-auto px-6 py-16 lg:py-24">
+      <nav class="mb-6">
+        <ol class="flex items-center gap-2 text-sm">
+          <li><a href="/" class="text-sand-500 hover:text-sand-900 transition-colors">Home</a></li>
+          <li class="text-sand-400">/</li>
+          <li><a href="/collections" class="text-sand-500 hover:text-sand-900 transition-colors">Collections</a></li>
+          <li class="text-sand-400">/</li>
+          <li class="text-amber-700">{collection.title}</li>
+        </ol>
+      </nav>
+      <h1 class="font-display text-4xl lg:text-5xl font-semibold text-sand-900 mb-4">
+        {collection.title}
+      </h1>
+      {collection.description && (
+        <p class="text-sand-600 max-w-2xl text-lg">
+          {collection.description}
+        </p>
+      )}
+      <p class="text-sm text-sand-500 mt-4">
+        {products.length} {products.length === 1 ? 'product' : 'products'}
+      </p>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="max-w-7xl mx-auto px-6 py-12 lg:py-16">
+    {products.length === 0 ? (
+      <div class="text-center py-12">
+        <p class="text-sand-600">No products in this collection yet.</p>
+        <a href="/collections/all" class="btn-primary mt-4 inline-block">
+          Browse All Products
+        </a>
+      </div>
+    ) : (
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+        {products.map((product, index) => (
+          <ProductCard product={product} index={index} />
+        ))}
+      </div>
+    )}
+  </section>
+</Layout>

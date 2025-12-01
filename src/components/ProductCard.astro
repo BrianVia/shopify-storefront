@@ -1,0 +1,115 @@
+---
+import type { SimpleProduct } from '../types/shopify';
+import { formatPrice } from '../lib/shopify';
+
+interface Props {
+  product: SimpleProduct;
+  index?: number;
+}
+
+const { product, index = 0 } = Astro.props;
+
+const discount = product.compareAtPrice 
+  ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
+  : null;
+---
+
+<article 
+  class="group animate-slide-up"
+  style={`animation-delay: ${index * 100}ms`}
+>
+  <a href={`/products/${product.handle}`} class="block">
+    <!-- Image -->
+    <div class="relative aspect-product bg-sand-100 rounded-2xl overflow-hidden mb-4">
+      {product.images[0] ? (
+        <img 
+          src={product.images[0]}
+          alt={product.title}
+          class="w-full h-full object-cover product-image-zoom"
+          loading="lazy"
+        />
+      ) : (
+        <div class="w-full h-full flex items-center justify-center">
+          <svg class="w-12 h-12 text-sand-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+          </svg>
+        </div>
+      )}
+      
+      {/* Badges */}
+      <div class="absolute top-3 left-3 flex flex-col gap-2">
+        {discount && (
+          <span class="badge badge-sale">{discount}% OFF</span>
+        )}
+        {!product.availableForSale && (
+          <span class="badge bg-sand-900 text-white">Sold Out</span>
+        )}
+      </div>
+      
+      {/* Quick add button - appears on hover */}
+      <div class="absolute bottom-3 left-3 right-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+        <button 
+          class="w-full btn-primary py-2.5 text-sm"
+          data-product-id={product.id}
+          data-variant-id={product.variants[0]?.id}
+          disabled={!product.availableForSale}
+        >
+          {product.availableForSale ? 'Quick Add' : 'Sold Out'}
+        </button>
+      </div>
+    </div>
+    
+    <!-- Info -->
+    <div class="space-y-1">
+      {product.vendor && (
+        <p class="text-xs text-sand-500 uppercase tracking-wide">{product.vendor}</p>
+      )}
+      <h3 class="font-medium text-sand-900 group-hover:text-sand-700 transition-colors line-clamp-1">
+        {product.title}
+      </h3>
+      <div class="flex items-center gap-2">
+        <span class="font-semibold">{formatPrice(product.price, product.currencyCode)}</span>
+        {product.compareAtPrice && (
+          <span class="text-sm text-sand-400 line-through">
+            {formatPrice(product.compareAtPrice, product.currencyCode)}
+          </span>
+        )}
+      </div>
+    </div>
+  </a>
+</article>
+
+<script>
+  import { addItemToCart } from '../lib/cart';
+  
+  // Quick add functionality
+  document.querySelectorAll('[data-variant-id]').forEach((button) => {
+    button.addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      const variantId = (button as HTMLElement).dataset.variantId;
+      if (!variantId) return;
+      
+      const originalText = button.textContent;
+      button.textContent = 'Adding...';
+      (button as HTMLButtonElement).disabled = true;
+      
+      try {
+        await addItemToCart(variantId);
+        button.textContent = 'Added!';
+        setTimeout(() => {
+          button.textContent = originalText;
+          (button as HTMLButtonElement).disabled = false;
+        }, 1500);
+      } catch (error) {
+        console.error('Failed to add to cart:', error);
+        button.textContent = 'Error';
+        setTimeout(() => {
+          button.textContent = originalText;
+          (button as HTMLButtonElement).disabled = false;
+        }, 1500);
+      }
+    });
+  });
+</script>

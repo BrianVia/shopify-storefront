@@ -1,0 +1,155 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply font-sans text-sand-900 bg-cream;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-sand-100;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-sand-400 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-sand-500;
+  }
+}
+
+@layer components {
+  /* Button variants */
+  .btn-primary {
+    @apply px-6 py-3 bg-sand-900 text-white font-medium rounded-xl 
+           hover:bg-sand-800 active:bg-sand-900 
+           transition-all duration-200 ease-out
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply px-6 py-3 bg-white text-sand-900 font-medium rounded-xl 
+           border border-sand-200 hover:border-sand-900 
+           transition-all duration-200 ease-out;
+  }
+
+  .btn-ghost {
+    @apply p-2 hover:bg-sand-100 rounded-full transition-colors;
+  }
+
+  /* Card styles */
+  .card {
+    @apply bg-white rounded-2xl overflow-hidden shadow-sm 
+           hover:shadow-lg transition-shadow duration-300;
+  }
+
+  /* Input styles */
+  .input {
+    @apply w-full px-4 py-3 border border-sand-200 rounded-xl 
+           focus:outline-none focus:ring-2 focus:ring-sand-900 focus:border-transparent
+           transition-all duration-200;
+  }
+
+  /* Badge styles */
+  .badge {
+    @apply inline-flex items-center px-2 py-1 text-xs font-medium rounded;
+  }
+
+  .badge-sale {
+    @apply bg-amber-100 text-amber-800;
+  }
+
+  .badge-new {
+    @apply bg-forest text-white;
+  }
+
+  /* Link styles */
+  .link {
+    @apply text-sand-600 hover:text-sand-900 underline-offset-4 
+           hover:underline transition-colors;
+  }
+
+  /* Overlay for modals/drawers */
+  .overlay {
+    @apply fixed inset-0 bg-black/40 backdrop-blur-sm z-40;
+  }
+
+  /* Drawer */
+  .drawer {
+    @apply fixed right-0 top-0 h-full w-full max-w-md bg-white z-50 
+           shadow-2xl overflow-hidden;
+  }
+}
+
+@layer utilities {
+  /* Animation delays for staggered animations */
+  .animation-delay-100 { animation-delay: 100ms; }
+  .animation-delay-200 { animation-delay: 200ms; }
+  .animation-delay-300 { animation-delay: 300ms; }
+  .animation-delay-400 { animation-delay: 400ms; }
+  .animation-delay-500 { animation-delay: 500ms; }
+
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Aspect ratios */
+  .aspect-product {
+    aspect-ratio: 3/4;
+  }
+
+  /* Text balance for headings */
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Page transitions */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: pageEnter 0.4s ease-out;
+}
+
+/* Product image zoom on hover */
+.product-image-zoom {
+  @apply transition-transform duration-500 ease-out;
+}
+
+.product-image-zoom:hover {
+  transform: scale(1.05);
+}

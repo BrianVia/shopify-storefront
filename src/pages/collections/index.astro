@@ -1,0 +1,78 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollections } from '../lib/shopify';
+
+let collections = [];
+let error = null;
+
+try {
+  collections = await getCollections(20);
+} catch (e) {
+  error = e instanceof Error ? e.message : 'Failed to load collections';
+  console.error('Error fetching collections:', e);
+}
+---
+
+<Layout title="Collections - Moda" description="Browse our curated furniture collections.">
+  <div class="max-w-7xl mx-auto px-6 py-12">
+    <div class="mb-12">
+      <h1 class="font-display text-4xl font-semibold text-sand-900 mb-4">
+        Collections
+      </h1>
+      <p class="text-sand-600 max-w-2xl">
+        Explore our thoughtfully curated collections, each designed to bring 
+        harmony and style to different spaces in your home.
+      </p>
+    </div>
+
+    {error ? (
+      <div class="text-center py-12">
+        <p class="text-sand-600 mb-4">Unable to load collections at this time.</p>
+        <p class="text-sm text-sand-500">
+          Make sure your Shopify credentials are configured.
+        </p>
+      </div>
+    ) : collections.length === 0 ? (
+      <div class="text-center py-12">
+        <p class="text-sand-600">No collections found. Create some collections in your Shopify store!</p>
+      </div>
+    ) : (
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {collections.map((collection, index) => (
+          <a 
+            href={`/collections/${collection.handle}`}
+            class="group block animate-slide-up"
+            style={`animation-delay: ${index * 100}ms`}
+          >
+            <div class="relative aspect-[4/3] bg-sand-100 rounded-2xl overflow-hidden mb-4">
+              {collection.image ? (
+                <img 
+                  src={collection.image.url}
+                  alt={collection.image.altText || collection.title}
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              ) : (
+                <div class="w-full h-full flex items-center justify-center">
+                  <svg class="w-12 h-12 text-sand-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.25 7.125C2.25 6.504 2.754 6 3.375 6h6c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125h-6a1.125 1.125 0 0 1-1.125-1.125v-3.75ZM14.25 8.625c0-.621.504-1.125 1.125-1.125h5.25c.621 0 1.125.504 1.125 1.125v8.25c0 .621-.504 1.125-1.125 1.125h-5.25a1.125 1.125 0 0 1-1.125-1.125v-8.25ZM3.75 16.125c0-.621.504-1.125 1.125-1.125h5.25c.621 0 1.125.504 1.125 1.125v2.25c0 .621-.504 1.125-1.125 1.125h-5.25a1.125 1.125 0 0 1-1.125-1.125v-2.25Z" />
+                  </svg>
+                </div>
+              )}
+              <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+              <div class="absolute bottom-4 left-4 right-4">
+                <h2 class="font-display text-xl font-semibold text-white mb-1">
+                  {collection.title}
+                </h2>
+                {collection.description && (
+                  <p class="text-white/80 text-sm line-clamp-2">
+                    {collection.description}
+                  </p>
+                )}
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+</Layout>
